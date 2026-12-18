@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "jekyll-preview",
+      "runtimeExecutable": "bundle",
+      "runtimeArgs": ["exec", "jekyll", "serve", "--drafts", "--port", "4001", "--destination", "/private/tmp/claude-502/-Users-jcastillo--claude-spares-spare-lZRZCU/c07f91f3-524c-40d5-a91c-af358e0ec3a4/scratchpad/site"],
+      "port": 4001
+    }
+  ]
+}
