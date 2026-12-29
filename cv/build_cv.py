@@ -7,7 +7,8 @@ In cv.xlsx, the "Sections" sheet lists the sections in order. A section of type 
 rows from the sheet with the same name, listed oldest first (the CV shows them newest first); one of
 type "events" takes the rows of the "Events" sheet with its contribution (invited talk, talk, poster
 or attended); one of type "text" uses the text column. Text cells may use
-*italics* and **bold**. Only the Python standard library is needed.
+*italics* and **bold**. A coauthors column (names separated by commas) is shown after the title as
+"joint with A, B and C". Only the Python standard library is needed.
 """
 import html
 import json
@@ -133,9 +134,19 @@ def web(text, link=""):
     return f'<a href="{html.escape(link)}">{out}</a>' if link and out else out
 
 
+def joint_with(e):
+    """'joint with A, B and C' from the coauthors cell, or '' if it is blank."""
+    names = [n.strip() for n in re.split(r"[,;]", e.get("coauthors", "")) if n.strip()]
+    if not names:
+        return ""
+    last = names.pop()
+    return "joint with " + (f"{', '.join(names)} and {last}" if names else last)
+
+
 def web_entry(e):
     """One line of the web CV: **title**, institution, place. date. details"""
     head = ", ".join(x for x in [f"<strong>{web(e['title'], e.get('title_link', ''))}</strong>" if e["title"] else "",
+                                 web(joint_with(e)),
                                  web(e.get("institution", ""), e.get("institution_link", "")),
                                  web(e.get("place", ""))] if x)
     parts = [head, web(e.get("date", ""))]
@@ -145,8 +156,10 @@ def web_entry(e):
 
 
 def tex_entry(e, details):
+    institution = ", ".join(x for x in (tex(joint_with(e)),
+                                        tex(e.get("institution", ""), e.get("institution_link", ""))) if x)
     args = [tex(e.get("date", "")), tex(e["title"], e.get("title_link", "")),
-            tex(e.get("institution", ""), e.get("institution_link", "")), tex(e.get("place", "")), "",
+            institution, tex(e.get("place", "")), "",
             tex(e.get("details", ""), e.get("details_link", "")) if details else ""]
     return r"\cventry" + "".join("{%s}" % a for a in args)
 
